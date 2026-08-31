@@ -1,0 +1,4 @@
+interface:
+  display_name: "XMetAI Data Processing"
+  short_description: "Prepare, validate, convert, and repair weather datasets"
+  default_prompt: "Use $xmetai-data-processing to inspect the dataset, plan the safest processing workflow, and validate the resulting data product."
