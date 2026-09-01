@@ -41,8 +41,12 @@ Use `datakit.processing` for in-memory xarray operations, `datakit.io` for atomi
 
 ## Reusable Resources
 
-- Run `scripts/inspect_dataset.py PATH` for a read-only schema, coordinate, chunk, encoding, and bounded time-integrity report. Use `--format` only when suffix inference is insufficient.
-- Run `scripts/check_time_axis.py PATH` for duplicate, ordering, cadence, and gap checks without loading data variables.
+- Run `scripts/validate_dataset.py --input PATH` for the default unified, read-only schema and time report. Add `--check-values` only when a full null/Inf scan is justified.
+- Run `scripts/compare_datasets.py --left SOURCE --right OUTPUT` after conversion or repair. It compares bounded samples by default; use `--exact` only when full-value computation is appropriate.
+- Run `scripts/convert_dataset.py --input SOURCE --output TARGET` to print a conversion plan. Add `--execute` only after the write is authorized; it reopens and validates the result.
+- Run `scripts/plan_dataset_operation.py --operation ...` for a machine-readable dry-run plan that records hazards, acceptance checks, and rollback.
+- Run `scripts/run_dataset_pipeline.py` for the supported `merge`, `split-year`, `statistics`, and read-only `quality-check` workflows. Mutating subcommands plan by default and require `--execute`.
+- Use `scripts/inspect_dataset.py PATH` when the detailed encoding and chunk report is specifically needed, and `scripts/check_time_axis.py PATH` for a standalone cadence check.
 - Run `scripts/write_guard.py --operation ...` before a proposed dataset mutation. It validates intent and path relationships but does not perform the write.
 - Use [assets/templates/operation_plan.md](assets/templates/operation_plan.md) before a non-trivial or destructive run.
 - Use [assets/templates/quality_report.md](assets/templates/quality_report.md) to report source/output comparisons and unresolved quality issues.
@@ -56,3 +60,5 @@ Use `datakit.processing` for in-memory xarray operations, `datakit.io` for atomi
 5. Reopen the produced data independently and validate schema, coordinates, coverage, invalid counts, ranges, and representative values.
 
 Never claim conversion, repair, rechunk, or quality validation succeeded unless the output was reopened and the stated checks actually ran.
+
+The scripts are thin workflow adapters, not a second processing library. Add transformations to the public `datakit` API first when reusable computation is missing; keep argument normalization, safety gates, reporting, and post-write validation here.

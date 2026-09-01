@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "xmetai-weather-modeling"
+DATA_SKILL = ROOT / "skills" / "xmetai-data-processing"
 
 
 def test_required_skill_files_exist() -> None:
@@ -36,5 +37,19 @@ def test_referenced_files_exist() -> None:
 
 
 def test_scripts_compile() -> None:
-    for script in (SKILL / "scripts").glob("*.py"):
-        py_compile.compile(str(script), doraise=True)
+    for skill in (SKILL, DATA_SKILL):
+        for script in (skill / "scripts").glob("*.py"):
+            py_compile.compile(str(script), doraise=True)
+
+
+def test_data_processing_first_phase_resources() -> None:
+    text = (DATA_SKILL / "SKILL.md").read_text(encoding="utf-8")
+    for name in [
+        "convert_dataset.py",
+        "validate_dataset.py",
+        "compare_datasets.py",
+        "plan_dataset_operation.py",
+        "run_dataset_pipeline.py",
+    ]:
+        assert name in text
+        assert (DATA_SKILL / "scripts" / name).is_file()
